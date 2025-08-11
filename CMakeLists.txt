@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.16)
+project(rop-sim LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_executable(main main.cpp)
+
+if (MSVC)
+    target_compile_options(main PRIVATE /W4 /permissive- /GS)
+    target_link_options(main PRIVATE /DYNAMICBASE /NXCOMPAT /HIGHENTROPYVA /guard:cf)
+elseif (MINGW)
+    target_compile_options(main PRIVATE -Wall -Wextra -Wpedantic -fno-omit-frame-pointer -fstack-protector-strong)
+    target_compile_definitions(main PRIVATE _FORTIFY_SOURCE=2)
+    target_link_options(main PRIVATE -Wl,--dynamicbase -Wl,--nxcompat -Wl,--high-entropy-va)
+elseif (CMAKE_SYSTEM_NAME STREQUAL "MSYS" OR CYGWIN)
+    target_compile_options(main PRIVATE -Wall -Wextra -Wpedantic -fno-omit-frame-pointer -fstack-protector-strong)
+    target_compile_definitions(main PRIVATE _FORTIFY_SOURCE=2)
+    target_link_options(main PRIVATE -Wl,--dynamicbase -Wl,--nxcompat -Wl,--high-entropy-va)
+elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_compile_options(main PRIVATE -Wall -Wextra -Wpedantic -fno-omit-frame-pointer
+                                         -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIE)
+    target_link_options(main PRIVATE -pie -Wl,-z,relro -Wl,-z,now)
+elseif (APPLE)
+    target_compile_options(main PRIVATE -Wall -Wextra -Wpedantic -fno-omit-frame-pointer -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIE)
+endif()
